@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字 HSK 1–6</title>
+<style>
+:root{color-scheme:dark;--bg:#151c28;--card:#1e2838;--line:#344259;--tx:#e9edf3;--mu:#9aa8bd;--jade:#67bfa2;--red:#e8786a;--gold:#dfba72}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:760px;margin:auto;padding:14px 16px}
+header,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header b{font-size:22px;margin-right:auto}
+button,input,textarea,.file{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button,.file{cursor:pointer}
+button:hover:enabled{border-color:var(--jade)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.on,.main{background:var(--jade);border-color:var(--jade);color:#10201b;font-weight:600}
+.good{border-color:var(--jade);background:#23463f;opacity:1!important}
+.bad{border-color:var(--red);background:#4a2d32;opacity:1!important}
+input,textarea{width:100%;background:#111722;font-size:20px}
+h2{font-size:18px;margin:22px 0 10px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.games{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.games button{text-align:left}
+small,.mu{color:var(--mu)}
+small{display:block;font-weight:400}
+.on small{color:#10201b}
+.card{background:var(--card);border-radius:16px;padding:20px;margin:12px 0}
+.zh{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:clamp(30px,7vw,46px);line-height:1.7}
+.gap{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;text-align:center;vertical-align:middle;margin:0 4px;padding:0 6px;border:2px solid var(--gold);color:var(--gold);background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.opts button{font-size:32px}
+.row{margin:10px 0}
+.fx-ok{animation:ok 1s}
+.fx-no{animation:no 1s,shake .45s}
+@keyframes ok{0%,75%{border-color:#43d68a;box-shadow:0 0 0 4px #43d68a;background-color:#1f5a43}}
+@keyframes no{0%,75%{border-color:#ff6b5e;box-shadow:0 0 0 4px #ff6b5e;background-color:#63303a}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.mark{font-size:44px;text-align:center;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.fx-no{animation:no 1s}}
+.zone{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:76px;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.tile{font-size:28px;min-width:54px}
+.pop{animation:pop .25s}
+@keyframes pop{from{transform:translateY(24px) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.hud{justify-content:space-between;font-size:20px;position:relative}
+.low{color:#ff6b5e;font-weight:700;display:inline-block;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.bonus{position:absolute;left:0;top:-4px;color:#43d68a;font-weight:700;animation:rise .7s forwards}
+@keyframes rise{to{transform:translateY(-28px);opacity:0}}
+.four{grid-template-columns:1fr 1fr}
+@media(prefers-reduced-motion:reduce){.low,.bonus{animation:none}}
+.block{font-size:30px;min-width:52px;margin:0 2px}
+.found{border-color:var(--gold);background:#6a5324;opacity:1!important}
+.w{cursor:pointer;border-radius:6px}
+.w:hover,.w:focus-visible{background:#dfba7240}
+.tg{color:var(--gold)}
+small[lang="zh-CN"]{font-size:22px;color:var(--tx)}
+#pop{position:absolute;z-index:20;width:min(280px,calc(100vw - 16px));background:var(--card);border:1px solid var(--jade);border-radius:14px;padding:14px;text-align:center;box-shadow:0 10px 30px #000a}
+#pop .x{position:absolute;right:6px;top:6px;padding:0 10px}
+#pop p{margin:6px 0}
+#pop .row{justify-content:center}
+#pop a{color:var(--jade)}
+.toggle{font-size:14px;padding:6px 10px}
+</style>
+</head>
+<body>
+<header></header>
+<main></main>
+<script>
+"use strict";
+/* zh|pinyin|ua|en|пропуск|пиньинь слова|слово ua|слово en|дистракторы */
+const RAW={
+1:`我是学生。|Wǒ shì xuésheng.|Я студент.;Я учень.|I am a student.|是|shì|бути, є|to be|很 有 在
+他喜欢喝茶。|Tā xǐhuan hē chá.|Він любить пити чай.|He likes to drink tea.;He likes drinking tea.|喝|hē|пити|to drink|吃 看 听
+我家有三口人。|Wǒ jiā yǒu sān kǒu rén.|У моїй сім'ї три людини.|There are three people in my family.|有|yǒu|мати, є|to have|很 在 叫
+今天天气很好。|Jīntiān tiānqì hěn hǎo.|Сьогодні гарна погода.|The weather is nice today.;The weather is very good today.|天气|tiānqì|погода|weather|电视 电脑 米饭
+你叫什么名字？|Nǐ jiào shénme míngzi?|Як тебе звати?;Як вас звати?|What is your name?|名字|míngzi|ім'я|name|东西 时候 朋友
+我们在北京。|Wǒmen zài Běijīng.|Ми в Пекіні.|We are in Beijing.|在|zài|бути в|to be at|是 有 叫
+妈妈去商店买水果。|Māma qù shāngdiàn mǎi shuǐguǒ.|Мама йде в магазин купувати фрукти.|Mom goes to the store to buy fruit.|买|mǎi|купувати|to buy|写 读 睡
+我会说汉语。|Wǒ huì shuō Hànyǔ.|Я вмію говорити китайською.|I can speak Chinese.|说|shuō|говорити|to speak|吃 喝 坐`,
+2:`我每天早上跑步。|Wǒ měitiān zǎoshang pǎobù.|Я щоранку бігаю.|I run every morning.|跑步|pǎobù|бігати|to run|唱歌 跳舞 游泳
+外面正在下雨。|Wàimiàn zhèngzài xià yǔ.|Надворі йде дощ.|It is raining outside.|雨|yǔ|дощ|rain|书 菜 车
+这件衣服太贵了。|Zhè jiàn yīfu tài guì le.|Цей одяг занадто дорогий.|This piece of clothing is too expensive.|贵|guì|дорогий|expensive|忙 累 远
+因为生病，他没来上课。|Yīnwèi shēngbìng, tā méi lái shàngkè.|Через хворобу він не прийшов на урок.|Because he was sick, he did not come to class.|因为|yīnwèi|тому що|because|所以 但是 虽然
+你能帮我一下吗？|Nǐ néng bāng wǒ yíxià ma?|Ти можеш мені допомогти?;Можете мені допомогти?|Can you help me?|帮|bāng|допомагати|to help|给 找 问
+哥哥比我高。|Gēge bǐ wǒ gāo.|Старший брат вищий за мене.|My older brother is taller than me.|比|bǐ|ніж (порівняння)|than|把 被 从
+我已经吃饭了。|Wǒ yǐjīng chīfàn le.|Я вже поїв.|I have already eaten.|已经|yǐjīng|вже|already|正在 一起 非常
+火车站离这儿很远。|Huǒchēzhàn lí zhèr hěn yuǎn.|Вокзал далеко звідси.|The train station is far from here.|离|lí|відстань від|away from|从 往 向`,
+3:`请把门关上。|Qǐng bǎ mén guānshang.|Будь ласка, зачини двері.;Будь ласка, зачиніть двері.|Please close the door.|把|bǎ|маркер додатка|object marker|被 比 让
+我对中国文化很感兴趣。|Wǒ duì Zhōngguó wénhuà hěn gǎn xìngqù.|Мене дуже цікавить китайська культура.|I am very interested in Chinese culture.|兴趣|xìngqù|інтерес|interest|习惯 机会 办法
+除了英语，她还会说日语。|Chúle Yīngyǔ, tā hái huì shuō Rìyǔ.|Крім англійської, вона ще говорить японською.|Besides English, she can also speak Japanese.|除了|chúle|крім|besides|为了 关于 如果
+我们应该保护环境。|Wǒmen yīnggāi bǎohù huánjìng.|Ми повинні захищати довкілля.|We should protect the environment.|环境|huánjìng|довкілля|environment|节目 历史 银行
+你越说，我越糊涂。|Nǐ yuè shuō, wǒ yuè hútu.|Що більше ти говориш, то більше я плутаюся.|The more you talk, the more confused I get.|越|yuè|що далі, то|the more|又 再 才
+他终于找到工作了。|Tā zhōngyú zhǎodào gōngzuò le.|Він нарешті знайшов роботу.|He finally found a job.|终于|zhōngyú|нарешті|finally|当然 其实 一直
+下班以后我去锻炼身体。|Xiàbān yǐhòu wǒ qù duànliàn shēntǐ.|Після роботи я йду тренуватися.|After work I go to exercise.|锻炼|duànliàn|тренувати|to exercise|打扫 检查 照顾
+如果明天不下雨，我们就去爬山。|Rúguǒ míngtiān bú xià yǔ, wǒmen jiù qù páshān.|Якщо завтра не буде дощу, ми підемо в гори.|If it does not rain tomorrow, we will go hiking.|如果|rúguǒ|якщо|if|虽然 因为 或者`,
+4:`无论多忙，他都坚持学习。|Wúlùn duō máng, tā dōu jiānchí xuéxí.|Хоч би як він був зайнятий, він продовжує вчитися.|No matter how busy he is, he keeps studying.|坚持|jiānchí|наполегливо продовжувати|to persist|放弃 拒绝 怀疑
+经验是慢慢积累的。|Jīngyàn shì mànmàn jīlěi de.|Досвід накопичується поступово.|Experience is accumulated slowly.|积累|jīlěi|накопичувати|to accumulate|减少 浪费 打扰
+请按时完成任务。|Qǐng ànshí wánchéng rènwu.|Будь ласка, виконайте завдання вчасно.|Please finish the task on time.|按时|ànshí|вчасно|on time|到处 偶尔 故意
+我们要尊重别人的意见。|Wǒmen yào zūnzhòng biéren de yìjiàn.|Ми повинні поважати чужу думку.|We should respect other people's opinions.|尊重|zūnzhòng|поважати|to respect|批评 羡慕 原谅
+他不但会唱歌，而且会作曲。|Tā búdàn huì chànggē, érqiě huì zuòqǔ.|Він не тільки співає, а й пише музику.|He can not only sing but also compose music.|而且|érqiě|а ще|but also|可是 于是 否则
+这次失败让他很失望。|Zhè cì shībài ràng tā hěn shīwàng.|Ця невдача дуже його розчарувала.|This failure made him very disappointed.|失望|shīwàng|розчарований|disappointed|兴奋 轻松 得意
+既然决定了，就别后悔。|Jìrán juédìng le, jiù bié hòuhuǐ.|Якщо вже вирішив, то не шкодуй.|Since you have decided, do not regret it.|既然|jìrán|якщо вже|since, now that|尽管 即使 不管
+科学改变了我们的生活。|Kēxué gǎibiàn le wǒmen de shēnghuó.|Наука змінила наше життя.|Science has changed our lives.|改变|gǎibiàn|змінювати|to change|表示 适应 经历`,
+5:`他善于处理复杂的问题。|Tā shànyú chǔlǐ fùzá de wèntí.|Він уміє розв'язувати складні проблеми.|He is good at handling complex problems.|善于|shànyú|уміти, бути вправним|to be good at|便于 勇于 急于
+两国之间的贸易发展迅速。|Liǎng guó zhījiān de màoyì fāzhǎn xùnsù.|Торгівля між двома країнами швидко розвивається.|Trade between the two countries is developing rapidly.|迅速|xùnsù|стрімкий|rapid|缓慢 谨慎 坦率
+我们不能忽视这个细节。|Wǒmen bùnéng hūshì zhège xìjié.|Ми не можемо ігнорувати цю деталь.|We cannot ignore this detail.|忽视|hūshì|ігнорувати|to ignore|重视 回避 保存
+随着经济的发展，人们的观念也在变化。|Suízhe jīngjì de fāzhǎn, rénmen de guānniàn yě zài biànhuà.|З розвитком економіки змінюються й погляди людей.|As the economy develops, people's ideas are changing too.|随着|suízhe|у міру того як|along with|按照 根据 趁着
+他的话引起了大家的注意。|Tā de huà yǐnqǐ le dàjiā de zhùyì.|Його слова привернули увагу всіх.|His words attracted everyone's attention.|引起|yǐnqǐ|викликати|to arouse|造成 导致 提倡
+与其抱怨，不如行动。|Yǔqí bàoyuàn, bùrú xíngdòng.|Краще діяти, ніж скаржитися.|It is better to act than to complain.|与其|yǔqí|замість того щоб|rather than|宁可 哪怕 不仅
+这项政策对农民十分有利。|Zhè xiàng zhèngcè duì nóngmín shífēn yǒulì.|Ця політика дуже вигідна для селян.|This policy is very beneficial to farmers.|政策|zhèngcè|політика|policy|设备 资料 合同
+面对挑战，她显得很从容。|Miànduì tiǎozhàn, tā xiǎnde hěn cóngróng.|Перед викликом вона трималася дуже спокійно.|Facing the challenge, she appeared very calm.|从容|cóngróng|спокійний, незворушний|calm, composed|慌张 犹豫 疲劳`,
+6:`这部作品的影响力不可估量。|Zhè bù zuòpǐn de yǐngxiǎnglì bùkě gūliàng.|Вплив цього твору неможливо оцінити.|The influence of this work is immeasurable.|估量|gūliàng|оцінювати|to estimate|思量 揣摩 斟酌
+他做事一向一丝不苟。|Tā zuòshì yíxiàng yìsī-bùgǒu.|Він завжди все робить дуже ретельно.|He is always meticulous in his work.|一向|yíxiàng|завжди, незмінно|always, consistently|一度 一旦 一齐
+我们应当弘扬传统美德。|Wǒmen yīngdāng hóngyáng chuántǒng měidé.|Ми повинні примножувати традиційні чесноти.|We should carry forward traditional virtues.|弘扬|hóngyáng|поширювати, примножувати|to carry forward|颂扬 张扬 飘扬
+面对困境，切忌盲目乐观。|Miànduì kùnjìng, qièjì mángmù lèguān.|У скруті не можна бути сліпо оптимістичним.|In a difficult situation, avoid blind optimism.|切忌|qièjì|нізащо не слід|to be sure to avoid|切实 顾忌 禁忌
+改革的成效已经逐渐显现。|Gǎigé de chéngxiào yǐjīng zhújiàn xiǎnxiàn.|Результати реформи вже поступово проявляються.|The results of the reform are gradually becoming apparent.|显现|xiǎnxiàn|проявлятися|to become apparent|呈报 兑现 涌现
+任何借口都无法掩盖事实。|Rènhé jièkǒu dōu wúfǎ yǎngài shìshí.|Жодні відмовки не можуть приховати факти.|No excuse can cover up the facts.|掩盖|yǎngài|приховувати|to cover up|掩护 遮挡 涵盖
+读书贵在持之以恒。|Dúshū guì zài chízhī-yǐhéng.|У читанні найцінніше — сталість.|In reading, what matters most is perseverance.|贵在|guì zài|найцінніше в|what is valuable is|贵于 好在 妙于
+唯有脚踏实地，方能成就大业。|Wéiyǒu jiǎotà-shídì, fāng néng chéngjiù dàyè.|Лише наполеглива практична праця веде до великих звершень.|Only by being down-to-earth can one achieve great things.|方能|fāng néng|лише тоді зможе|only then can|未能 岂能 怎能`};
+
+const T={
+ua:{showTr:"Показувати переклад",closePop:"Закрити",noDict:"Немає в локальному словнику",g6:"Знайди помилку",g6d:"Знайди зайве слово та виправ його",step1:"Крок 1: натисніть на неправильне слово",step2:"Крок 2: оберіть правильне слово",solved:"Правильне речення",g5:"Бліц 60 секунд",g5d:"Встигни якомога більше",four:"4 варіанти",pause:"Пауза",resume:"Продовжити",paused:"Гру призупинено",exit:"Вийти до вибору рівня",score:"Очки",record:"Рекорд",newRecord:"Новий рекорд!",series:"Найкраща серія",timeup:"Час вийшов",sec:"с",g4:"Склади речення зі слів",g4d:"Розстав плитки в правильному порядку",yours:"Ваша відповідь",bank:"Банк слів",reset:"Скинути",errors:"Помилок",sound:"Звукові ефекти",home:"Головна",lib:"Бібліотека",level:"Оберіть рівень HSK",game:"Оберіть гру",start:"Почати",g1:"Заповни пропуск",g1d:"Встав пропущені ієрогліфи",g2:"Переклади китайською",g2d:"Напиши все речення ієрогліфами",g3:"Переклади з китайської",g3d:"Напиши переклад українською",best:"Найкраще",plays:"Ігор",acc:"Точність",choose:"Вибір із варіантів",type:"Введення з клавіатури",check:"Перевірити",next:"Далі",hint:"Підказка",py:"Показати піньїнь",say:"Озвучити",ok:"Правильно!",no:"Є розбіжності",close:"Ключові слова збігаються, порівняйте з еталоном",ref:"Еталон",mine:"Ваша відповідь",markOk:"Зарахувати як правильну",markNo:"Зарахувати як помилку",over:"Життя закінчилися",done:"Рівень пройдено",result:"Правильних відповідей",again:"Почати знову",pick:"Обрати рівень",ph2:"Напишіть китайською",ph3:"Напишіть переклад",search:"Пошук: ієрогліфи, піньїнь або переклад",empty:"Нічого не знайдено. Змініть запит або рівень.",imp:"Імпорт бази JSON",file:"Вибрати файл",paste:"Або вставте JSON сюди",add:"Імпортувати",added:"Додано речень",skipped:"пропущено",badJson:"Не вдалося прочитати JSON. Перевірте формат.",clear:"Видалити імпортоване",sure:"Натисніть ще раз, щоб видалити",novoice:"Китайський голос не знайдено. Додайте його в налаштуваннях пристрою."},
+en:{showTr:"Show translation",closePop:"Close",noDict:"Not in local dictionary",g6:"Find the mistake",g6d:"Spot the wrong word and fix it",step1:"Step 1: tap the wrong word",step2:"Step 2: choose the correct word",solved:"Correct sentence",g5:"60s Blitz",g5d:"Answer as many as you can",four:"4 choices",pause:"Pause",resume:"Resume",paused:"Game paused",exit:"Exit to level selection",score:"Score",record:"High score",newRecord:"New high score!",series:"Best streak",timeup:"Time is up",sec:"s",g4:"Build the sentence",g4d:"Put the tiles in the right order",yours:"Your answer",bank:"Word bank",reset:"Reset",errors:"Mistakes",sound:"Sound effects",home:"Home",lib:"Library",level:"Choose an HSK level",game:"Choose a game",start:"Start",g1:"Fill in the blank",g1d:"Insert the missing characters",g2:"Translate into Chinese",g2d:"Write the whole sentence in characters",g3:"Translate from Chinese",g3d:"Write the translation in English",best:"Best",plays:"Games",acc:"Accuracy",choose:"Multiple choice",type:"Keyboard input",check:"Check",next:"Next",hint:"Hint",py:"Show pinyin",say:"Listen",ok:"Correct!",no:"There are differences",close:"Key words match, compare with the reference",ref:"Reference",mine:"Your answer",markOk:"Count as correct",markNo:"Count as a mistake",over:"No lives left",done:"Level complete",result:"Correct answers",again:"Play again",pick:"Choose level",ph2:"Write in Chinese",ph3:"Write the translation",search:"Search: characters, pinyin or translation",empty:"Nothing found. Change the search or the level.",imp:"Import a JSON set",file:"Choose a file",paste:"Or paste JSON here",add:"Import",added:"Sentences added",skipped:"skipped",badJson:"Could not read the JSON. Check the format.",clear:"Delete imported",sure:"Press again to delete",novoice:"No Chinese voice found. Add one in your device settings."}};
+
+const BASE=Object.entries(RAW).flatMap(([l,s])=>s.split("\n").map(r=>{const[zh,pinyin,ua,en,target,p,u,e,d]=r.split("|");return{level:+l,zh,pinyin,ua,en,target,hint:{pinyin:p,ua:u,en:e},options:d.split(" ")}}));
+
+let S={lang:"ua",level:1,mode:"choose",stats:{},custom:[],sound:true,high:{},blitz:"four"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("hanzi")))}catch(e){}
+const save=()=>{try{localStorage.setItem("hanzi",JSON.stringify(S))}catch(e){}};
+let view="home",game=0,G,libLevel=1,query="",msg="";
+const $=s=>document.querySelector(s),t=k=>T[S.lang][k];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const all=()=>BASE.concat(S.custom);
+const tr=x=>x[S.lang].split(";")[0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const btn=(act,label,cls="",arg="")=>`<button class="${cls}" data-a="${act}" data-v="${esc(arg)}">${label}</button>`;
+const sayBtn=x=>btn("say","🔊 "+t("say"),"",x.zh);
+
+function say(text){
+ const s=window.speechSynthesis;
+ if(!s)return alertBox(t("novoice"));
+ const u=new SpeechSynthesisUtterance(text),list=s.getVoices(),v=list.find(v=>/zh[-_]CN/i.test(v.lang))||list.find(v=>/^zh/i.test(v.lang));
+ if(!v&&list.length)alertBox(t("novoice"));
+ u.lang="zh-CN";if(v)u.voice=v;u.rate=.85;s.cancel();s.speak(u);
+}
+function alertBox(text){
+ const d=document.createElement("div");d.className="card";d.setAttribute("role","status");d.textContent=text;
+ $("main").prepend(d);setTimeout(()=>d.remove(),5000);
+}
+
+let audio;
+function beep(ok){
+ if(!S.sound)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  (ok==="end"?[[523,0,.22],[392,.2,.22],[262,.4,.7]]:ok?[[659,0,.35],[988,.13,.5]]:[[180,0,.18],[130,.14,.28]]).forEach(([f,at,len])=>{
+   const o=audio.createOscillator(),g=audio.createGain(),start=audio.currentTime+at;
+   o.type=ok?"sine":"triangle";o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,start);
+   g.gain.exponentialRampToValueAtTime(ok?.18:.25,start+.02);
+   g.gain.exponentialRampToValueAtTime(.0001,start+len);
+   o.connect(g).connect(audio.destination);o.start(start);o.stop(start+len);
+  });
+ }catch(e){}
+}
+
+function start(){
+ if(game===5)return startBlitz();
+ G={game,level:S.level,q:shuffle(all().filter(x=>x.level===S.level)),i:0,score:0,lives:3,hints:3,mist:0};
+ view="play";load();render();
+}
+/* Плитки: границы слов берутся из пиньиня, target остаётся целой плиткой */
+function tokenize(x){
+ const chars=[...x.zh.replace(/[\s\p{P}\p{S}]/gu,"")],target=[...zhNorm(x.target)].join("");
+ let parts=[],pos=0;
+ for(const w of x.pinyin.toLowerCase().normalize("NFC").split(/[^\p{L}]+/u).filter(Boolean)){
+  let n=(w.match(/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/g)||[]).length||1;
+  if(w.endsWith("r")&&chars[pos+n]==="儿")n++;
+  parts.push(chars.slice(pos,pos+n).join(""));pos+=n;
+ }
+ if(pos!==chars.length)parts=chars.join("").match(/.{1,2}/gu)||[];
+ const text=chars.join(""),from=text.indexOf(target),to=from+target.length;
+ if(from>-1&&target){
+  const out=[];let at=0,placed=false;
+  for(const part of parts){
+   const end=at+part.length;
+   if(end<=from||at>=to)out.push(part);
+   else{
+    if(at<from)out.push(text.slice(at,from));
+    if(!placed){out.push(target);placed=true}
+    if(end>to)out.push(text.slice(to,end));
+   }
+   at=end;
+  }
+  parts=out;
+ }
+ while(parts.length<4){
+  let k=-1;parts.forEach((w,i)=>{if(w!==target&&w.length>1&&(k<0||w.length>parts[k].length))k=i});
+  if(k<0)break;
+  parts.splice(k,1,...parts[k]);
+ }
+ while(parts.length>10){
+  let k=-1,size=99;
+  for(let i=0;i<parts.length-1;i++){const n=parts[i].length+parts[i+1].length;if(parts[i]!==target&&parts[i+1]!==target&&n<size){k=i;size=n}}
+  if(k<0)break;
+  parts.splice(k,2,parts[k]+parts[k+1]);
+ }
+ return parts;
+}
+const built=()=>G.ans.map(id=>G.words[id]).join("");
+function setTiles(x){
+ G.words=tokenize(x);G.ans=[];G.last=null;
+ const ids=G.words.map((w,i)=>i);
+ let n=0;do{shuffle(ids)}while(n++<20&&ids.map(i=>G.words[i]).join("")===G.words.join(""));
+ G.bank=ids;
+}
+function tip(){
+ let k=0;while(k<G.ans.length&&G.words[G.ans[k]]===G.words[k])k++;
+ if(k>=G.words.length)return;
+ G.ans.length=k;
+ const id=G.bank.find(i=>!G.ans.includes(i)&&G.words[i]===G.words[k]);
+ G.ans.push(id);G.last=id;
+}
+function tilesView(){
+ const tile=(id,act)=>`<button class="tile ${G.last===id?"pop":""}" lang="zh-CN" data-a="${act}" data-v="${id}" ${G.done?"disabled":""}>${esc(G.words[id])}</button>`;
+ const end=(G.q[G.i].zh.match(/[。？！.?!]\s*$/)||["。"])[0];
+ let h=`<p class="mu">${t("yours")}</p><div class="zone">${G.ans.map(id=>tile(id,"untile")).join("")}<span class="tile mu">${esc(end)}</span></div>`;
+ if(!G.done)h+=`<p class="mu">${t("bank")}</p><div class="zone">${G.bank.filter(id=>!G.ans.includes(id)).map(id=>tile(id,"tile")).join("")}</div><div class="row"><button class="main" data-a="check" ${G.ans.length?"":"disabled"}>${t("check")}</button>${btn("reset",t("reset"))}${btn("tip","💡 "+t("hint"))}${sayBtn(G.q[G.i])}</div>`;
+ G.last=null;
+ return h;
+}
+
+function load(){
+ const x=G.q[G.i];
+ let d=(x.options||[]).filter(o=>o!==x.target);
+ const pool=shuffle([...new Set(all().map(y=>y.target))].filter(o=>o!==x.target&&!d.includes(o)&&o.length===x.target.length));
+ d=shuffle(d).concat(pool).slice(0,3);
+ Object.assign(G,{done:false,val:"",hint:false,py:false,ok:false,close:false,opts:shuffle([x.target,...d])});
+ if(G.game===4)setTiles(x);
+ if(G.game===6)setFix(x);
+}
+const zhNorm=s=>s.normalize("NFKC").replace(/[\s\p{P}\p{S}]/gu,"");
+function words(s){
+ return s.toLowerCase().replace(/[’ʼ`]/g,"'").replace(/can't|cannot/g,"can not").replace(/n't/g," not").replace(/'m/g," am").replace(/'re/g," are").replace(/it's/g,"it is").replace(/he's/g,"he is").replace(/'/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").filter(w=>!/^(a|an|the)$/.test(w));
+}
+function compare(answer,ref){
+ const a=words(answer);let close=false;
+ for(const variant of ref.split(";")){
+  const b=words(variant);
+  if(a.join(" ")===b.join(" "))return{ok:true,close:false};
+  const left=a.map(w=>w.slice(0,5));
+  let hit=0;b.forEach(w=>{const i=left.indexOf(w.slice(0,5));if(i>-1){hit++;left.splice(i,1)}});
+  const neg=list=>list.some(w=>/^(not|no|не|ні)$/.test(w));
+  if(2*hit/(a.length+b.length)>=.75&&neg(a)===neg(b))close=true;
+ }
+ return{ok:close,close};
+}
+function check(v){
+ if(G.done||!v.trim())return;
+ const x=G.q[G.i];G.val=v;G.done=true;
+ if(G.game===3)Object.assign(G,compare(v,x[S.lang]));
+ else G.ok=zhNorm(v)===zhNorm(G.game===1?x.target:x.zh);
+ if(G.game===1&&!G.ok)G.lives--;
+ G.fx=true;beep(G.ok);
+ render();
+}
+const stat=(l,g)=>S.stats[l+"-"+g]||(S.stats[l+"-"+g]={plays:0,best:0,ok:0,total:0});
+function next(){
+ const s=stat(G.level,G.game);s.total++;
+ if(G.ok){s.ok++;G.score++}
+ if(!G.lives||G.i+1>=G.q.length){
+  s.plays++;s.best=Math.max(s.best,Math.round(G.score/G.q.length*100));view="end";
+ }else{G.i++;load()}
+ save();render();
+}
+
+/* Блиц */
+let B,clock=null,tickAt=0;
+function startBlitz(){
+ clearInterval(clock);
+ B={level:S.level,mode:S.blitz,queue:[],x:null,left:60000,lives:3,score:0,right:0,wrong:0,streak:0,top:0,wait:0,paused:false,done:false};
+ view="blitz";blitzNext();render();
+ tickAt=Date.now();clock=setInterval(tick,100);
+}
+function blitzNext(){
+ if(!B.queue.length){
+  B.queue=shuffle(all().filter(x=>x.level===B.level));
+  if(B.queue.length>1&&B.queue[B.queue.length-1]===B.x)B.queue.unshift(B.queue.pop());
+ }
+ const x=B.x=B.queue.pop();
+ let d=shuffle((x.options||[]).filter(o=>o!==x.target));
+ d=[...new Set(d.concat(shuffle(all().map(y=>y.target).filter(o=>o!==x.target&&o.length===x.target.length))))].slice(0,3);
+ Object.assign(B,{opts:shuffle([x.target,...d]),done:false,ok:false,val:"",wait:0,bonus:0,fresh:false});
+}
+function tick(){
+ const now=Date.now(),dt=now-tickAt;tickAt=now;
+ if(view!=="blitz"||B.paused||$("#pop"))return;
+ B.left-=dt;
+ if(B.left<=0)return endBlitz();
+ if(B.done){B.wait-=dt;if(B.wait<=0){if(!B.lives)return endBlitz();blitzNext();paintBlitz()}}
+ paintTime();
+}
+function paintTime(){
+ const el=$("#time");if(!el)return;
+ el.textContent="⏱ "+Math.max(0,Math.ceil(B.left/1000));
+ el.classList.toggle("low",B.left<10000);
+}
+function answerBlitz(v){
+ if(view!=="blitz"||B.done||B.paused||!zhNorm(v))return;
+ B.done=true;B.val=v;B.ok=zhNorm(v)===zhNorm(B.x.target);B.wait=700;B.fresh=true;
+ if(B.ok){
+  const base=B.mode==="four"?10:20;
+  B.score+=B.streak>=5?base*2:base;
+  B.streak++;B.top=Math.max(B.top,B.streak);B.right++;
+  B.bonus=B.mode==="four"?2:5;B.left+=B.bonus*1000;
+ }else{B.lives--;B.wrong++;B.streak=0}
+ beep(B.ok);paintBlitz();paintTime();
+}
+function endBlitz(){
+ clearInterval(clock);
+ B.record=B.score>(S.high[B.level]||0);
+ if(B.record)S.high[B.level]=B.score;
+ const s=stat(B.level,5);s.plays++;s.ok+=B.right;s.total+=B.right+B.wrong;
+ view="bend";save();beep("end");render();
+}
+function blitzView(){
+ const top=`<div class="row">${btn("bpause",t(B.paused?"resume":"pause"),B.paused?"main":"")}${btn("home",t("exit"))}</div>`;
+ if(B.paused)return top+`<div class="card"><h2>${t("paused")}</h2></div>`;
+ return `<div class="row hud"><span id="time"></span><span id="lives"></span><span id="score"></span><span id="streak"></span><span id="bonus"></span></div><div id="bq"></div>
+ ${B.mode==="four"?'<div class="grid four opts" id="bopts"></div>':`<input id="bans" lang="zh-CN" autocomplete="off" placeholder="${t("ph2")}"><div class="row">${btn("bcheck",t("check"),"main")}</div>`}${top}`;
+}
+function paintBlitz(){
+ if(view!=="blitz"||B.paused)return;
+ const x=B.x,[a,...b]=x.zh.split(x.target),fx=B.done?(B.ok?"fx-ok":"fx-no"):"";
+ $("#lives").textContent="❤️".repeat(B.lives)+"🖤".repeat(3-B.lives);
+ $("#score").textContent=t("score")+": "+B.score;
+ $("#streak").textContent="🔥 "+B.streak+(B.streak>=5?" (x2)":"");
+ $("#bonus").innerHTML=B.fresh&&B.ok?`<span class="bonus">+${B.bonus}${t("sec")}</span>`:"";
+ B.fresh=false;
+ $("#bq").innerHTML=`<div class="card ${fx}">${B.done?`<div class="mark">${B.ok?"✅":"❌"}</div>`:""}<div class="zh" lang="zh-CN">${B.done?zhHtml(x):`${esc(a)}<span class="gap">${"？".repeat(x.target.length)}</span>${esc(b.join(x.target))}`}</div><div class="mu">${esc(tr(x))}</div></div>`;
+ if(B.mode==="four")$("#bopts").innerHTML=B.opts.map((o,i)=>`<button data-a="bopt" data-v="${esc(o)}" ${B.done?"disabled":""} class="${!B.done?"":o===x.target?"good":o===B.val?"bad":""}"><small>${i+1}</small><span lang="zh-CN">${esc(o)}</span></button>`).join("");
+ else{const el=$("#bans");el.value=B.val;el.readOnly=B.done;el.className=fx;el.focus()}
+}
+function blitzEndView(){
+ const n=B.right+B.wrong;
+ return `<div class="card"><h2>${t(B.lives?"timeup":"over")}</h2><p>HSK ${B.level}: ${t("g5")}</p><p style="font-size:34px">${t("score")}: ${B.score}</p>${B.record?`<p style="color:var(--gold)">🏆 ${t("newRecord")}</p>`:""}<p>${t("record")}: ${S.high[B.level]||0}</p><p>${t("result")}: ${B.right}</p><p>${t("series")}: ${B.top}</p><p>${t("acc")}: ${n?Math.round(B.right/n*100):0}%</p><div class="row">${btn("start",t("again"),"main")}${btn("home",t("pick"))}</div></div>`;
+}
+
+/* Разбор слова по нажатию */
+const WORD_DICT={},CHAR_DICT={};
+`的:de|частка належності|possessive particle;我:wǒ|я|I, me;你:nǐ|ти|you;他:tā|він|he, him;她:tā|вона|she, her;很:hěn|дуже|very;了:le|частка завершеної дії або зміни|completion or change particle;这:zhè|це, цей|this;那:nà|те, той|that;请:qǐng|будь ласка, просити|please, to ask;去:qù|йти, їхати|to go;来:lái|приходити|to come;家:jiā|дім, сім'я|home, family;会:huì|вміти, буде|can, will;要:yào|хотіти, треба|to want, must;好:hǎo|добрий|good;能:néng|могти|can;对:duì|щодо, правильний|towards, correct;不:bù|не|not;没:méi|не, не мати|not, have not;就:jiù|саме, тоді|then, just;也:yě|також|also;都:dōu|всі|all;还:hái|ще|still, also;又:yòu|знову, і|again, also;再:zài|знову, більше|again;才:cái|лише тоді|only then;最:zuì|най-|most;太:tài|занадто|too;多:duō|багато|many, much;少:shǎo|мало|few, less;大:dà|великий|big;小:xiǎo|малий|small;高:gāo|високий|tall, high;远:yuǎn|далекий|far;忙:máng|зайнятий|busy;累:lèi|втомлений|tired;甜:tián|солодкий|sweet;黑:hēi|чорний, темний|black, dark;早:zǎo|ранній|early;老:lǎo|старий, давній|old;半:bàn|половина|half;一:yī|один|one;二:èr|два|two;两:liǎng|два, обидва|two;三:sān|три|three;四:sì|чотири|four;五:wǔ|п'ять|five;六:liù|шість|six;七:qī|сім|seven;八:bā|вісім|eight;九:jiǔ|дев'ять|nine;十:shí|десять|ten;几:jǐ|скільки, кілька|how many, several;个:gè|загальне лічильне слово|general measure word;件:jiàn|лічильне слово для одягу і справ|measure word for clothes and matters;次:cì|раз|time, occurrence;口:kǒu|рот, лічильне слово для членів сім'ї|mouth, measure word for family members;本:běn|лічильне слово для книжок|measure word for books;种:zhǒng|вид, сорт|kind, type;位:wèi|ввічливе лічильне слово для людей|polite measure word for people;座:zuò|лічильне слово для міст і гір|measure word for cities and mountains;项:xiàng|лічильне слово для заходів|measure word for items and policies;部:bù|лічильне слово для творів|measure word for works;套:tào|комплект|set;张:zhāng|лічильне слово для пласких речей|measure word for flat things;吗:ma|питальна частка|question particle;呢:ne|частка тривання чи питання|continuation or question particle;吧:ba|частка пропозиції|suggestion particle;得:de|частка оцінки дії|complement particle;着:zhe|показник тривалого стану|continuing state marker;过:guò|проходити, мати досвід|to pass, experience marker;地:de|частка прислівника, земля|adverb particle, ground;在:zài|у, на, перебувати|at, in;是:shì|бути, є|to be;有:yǒu|мати, є|to have;上:shàng|на, верх|on, up;下:xià|під, низ, падати|under, down, to fall;里:lǐ|всередині|inside;中:zhōng|середина, у|middle, in;天:tiān|день, небо|day, sky;年:nián|рік|year;月:yuè|місяць|month;点:diǎn|година, крапка|o'clock, dot;人:rén|людина|person;事:shì|справа|matter;话:huà|мова, слова|speech, words;书:shū|книжка|book;水:shuǐ|вода|water;茶:chá|чай|tea;饭:fàn|їжа, рис|meal, rice;菜:cài|страва, овочі|dish, vegetables;门:mén|двері|door;车:chē|машина|vehicle;钱:qián|гроші|money;猫:māo|кіт|cat;狗:gǒu|собака|dog;伞:sǎn|парасолька|umbrella;题:tí|завдання, питання|question, topic;国:guó|країна|country;号:hào|номер, число|number;儿:ér|син, суфікс -р|child, suffix -r;女:nǚ|жінка|female;看:kàn|дивитися, читати|to look, to read;听:tīng|слухати|to listen;说:shuō|говорити|to speak;读:dú|читати вголос|to read;写:xiě|писати|to write;吃:chī|їсти|to eat;喝:hē|пити|to drink;买:mǎi|купувати|to buy;叫:jiào|називатися, кликати|to be called;想:xiǎng|хотіти, думати|to want, to think;打:dǎ|бити, телефонувати, грати|to hit, to call, to play;唱:chàng|співати|to sing;等:děng|чекати|to wait;进:jìn|входити|to enter;开:kāi|відчиняти, вмикати, їхати|to open, to drive;带:dài|брати з собою|to bring;忘:wàng|забувати|to forget;起:qǐ|вставати|to get up;到:dào|прибувати, до|to arrive, until;给:gěi|давати, для|to give, for;让:ràng|дозволяти, веліти|to let;穿:chuān|одягати|to wear;坐:zuò|сидіти, їхати|to sit, to ride;找:zhǎo|шукати|to look for;做:zuò|робити|to do, to make;学:xué|вчитися|to study;爱:ài|любити|to love;和:hé|і, з|and, with;跟:gēn|з, за|with, to follow;比:bǐ|ніж, порівнювати|than, to compare;把:bǎ|маркер додатка|object marker;被:bèi|показник пасиву|passive marker;从:cóng|з, від|from;离:lí|відстань від|away from;于:yú|у, щодо|in, at;为:wèi|для, заради|for;越:yuè|дедалі|the more;别:bié|не треба, інший|don't, other;先:xiān|спочатку|first;喂:wèi|алло|hello (phone);感:gǎn|відчувати|to feel;方:fāng|лише тоді, сторона|only then, side;今:jīn|нинішній|current;明:míng|яскравий, наступний|bright, next;生:shēng|життя, народжувати|life, to be born;心:xīn|серце|heart;气:qì|повітря|air;发:fā|видавати, починати|to send out;成:chéng|ставати|to become;可:kě|можна|can, may;以:yǐ|за допомогою|by, with;之:zhī|книжна частка належності|literary possessive;其:qí|його, той|its, that;而:ér|а, і|and, yet;因:yīn|причина|cause;所:suǒ|місце, те що|place, that which;我们:wǒmen|ми|we;他们:tāmen|вони|they;这个:zhège|цей|this one;这儿:zhèr|тут|here;这里:zhèli|тут|here;什么:shénme|що|what;怎么样:zěnmeyàng|як, ну як|how about;自己:zìjǐ|сам, себе|oneself;别人:biéren|інші люди|other people;大家:dàjiā|усі|everyone;人们:rénmen|люди|people;汉语:Hànyǔ|китайська мова|Chinese language;英语:Yīngyǔ|англійська мова|English;日语:Rìyǔ|японська мова|Japanese;汉字:Hànzì|китайський ієрогліф|Chinese character;中国:Zhōngguó|Китай|China;北京:Běijīng|Пекін|Beijing;应该:yīnggāi|слід, повинен|should;应当:yīngdāng|належить|ought to;不能:bùnéng|не можна|cannot;不要:búyào|не треба|do not;正在:zhèngzài|зараз (триває дія)|in the middle of;一起:yìqǐ|разом|together;一下:yíxià|трохи, разок|briefly;一边:yìbiān|водночас|while;还是:háishi|все ж, або|still, or;但是:dànshì|але|but;只有:zhǐyǒu|тільки якщо|only if;无论:wúlùn|хоч би як|no matter;不但:búdàn|не тільки|not only;为了:wèile|заради|in order to;以后:yǐhòu|після, потім|after, later;之间:zhījiān|між|between;今天:jīntiān|сьогодні|today;明天:míngtiān|завтра|tomorrow;今年:jīnnián|цього року|this year;每天:měitiān|щодня|every day;早上:zǎoshang|ранок|morning;晚上:wǎnshang|вечір|evening;小时:xiǎoshí|година|hour;星期一:xīngqīyī|понеділок|Monday;爸爸:bàba|тато|dad;妈妈:māma|мама|mom;哥哥:gēge|старший брат|older brother;姐姐:jiějie|старша сестра|older sister;弟弟:dìdi|молодший брат|younger brother;爷爷:yéye|дідусь|grandpa;同学:tóngxué|однокласник|classmate;学生:xuésheng|учень, студент|student;学校:xuéxiào|школа|school;老师:lǎoshī|вчитель|teacher;朋友:péngyou|друг|friend;公司:gōngsī|компанія|company;商店:shāngdiàn|магазин|shop;医院:yīyuàn|лікарня|hospital;办公室:bàngōngshì|офіс|office;房间:fángjiān|кімната|room;教室:jiàoshì|класна кімната|classroom;门口:ménkǒu|вхід|doorway;外面:wàimiàn|надворі|outside;火车站:huǒchēzhàn|вокзал|train station;自行车:zìxíngchē|велосипед|bicycle;出租车:chūzūchē|таксі|taxi;桌子:zhuōzi|стіл|table;椅子:yǐzi|стілець|chair;杯子:bēizi|чашка|cup;衣服:yīfu|одяг|clothes;水果:shuǐguǒ|фрукти|fruit;牛奶:niúnǎi|молоко|milk;电影:diànyǐng|фільм|movie;音乐:yīnyuè|музика|music;足球:zúqiú|футбол|football;工作:gōngzuò|робота, працювати|work;学习:xuéxí|вчитися|to study;上课:shàngkè|бути на уроці|to attend class;上班:shàngbān|ходити на роботу|to go to work;下班:xiàbān|закінчувати роботу|to get off work;吃饭:chīfàn|їсти|to have a meal;唱歌:chànggē|співати|to sing;说话:shuōhuà|розмовляти|to talk;考试:kǎoshì|іспит|exam;生病:shēngbìng|хворіти|to be ill;身体:shēntǐ|тіло, здоров'я|body, health;健康:jiànkāng|здоров'я, здоровий|health, healthy;高兴:gāoxìng|радий|glad;快乐:kuàilè|щасливий|happy;认真:rènzhēn|старанний|serious, careful;努力:nǔlì|старатися|to work hard;问题:wèntí|питання, проблема|question, problem;经济:jīngjì|економіка|economy;发展:fāzhǎn|розвиток|development;文化:wénhuà|культура|culture;传统:chuántǒng|традиція|tradition;科学:kēxué|наука|science;生活:shēnghuó|життя|life;保护:bǎohù|захищати|to protect;经验:jīngyàn|досвід|experience;比赛:bǐsài|змагання|competition;旅行:lǚxíng|подорож|travel;研究:yánjiū|дослідження|research;考虑:kǎolǜ|обдумувати|to consider;面对:miànduì|стикатися з|to face;完成:wánchéng|виконувати|to complete;找到:zhǎodào|знайти|to find;提高:tígāo|підвищувати|to improve;安全:ānquán|безпека|safety;容易:róngyì|легкий|easy`.split(";").forEach(r=>{const i=r.indexOf(":"),w=r.slice(0,i),[pinyin,ua,en]=r.slice(i+1).split("|");(w.length>1?WORD_DICT:CHAR_DICT)[w]={pinyin,ua,en}});
+const V="aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ";
+const SYL=new RegExp(`(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[${V}]+(?:ng(?![${V}])|n(?![${V}])|r(?![${V}]))?`,"g");
+function segment(x){
+ const chars=[...zhNorm(x.zh)],py=[],ends=new Set();
+ for(const word of x.pinyin.normalize("NFC").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean)){
+  for(const syl of word.match(SYL)||[word]){
+   py.push(syl);
+   if(chars[py.length]==="儿"&&syl.length>2&&syl.endsWith("r")){py[py.length-1]=syl.slice(0,-1);py.push("r")}
+  }
+  ends.add(py.length);
+ }
+ const aligned=py.length===chars.length,text=chars.join(""),target=zhNorm(x.target),from=text.indexOf(target),out=[];
+ for(let i=0;i<chars.length;){
+  let n=1;
+  if(i===from)n=target.length;
+  else for(let k=4;k>1;k--){
+   const w=chars.slice(i,i+k).join("");
+   if(i+k<=chars.length&&WORD_DICT[w]&&(!aligned||ends.has(i+k))&&!(from>i&&from<i+k)){n=k;break}
+  }
+  out.push({w:chars.slice(i,i+n).join(""),p:aligned?py.slice(i,i+n).join(""):"",target:i===from});i+=n;
+ }
+ return out;
+}
+function zhHtml(x){
+ let rest=x.zh;
+ const punct=()=>{const m=rest.match(/^[\s\p{P}\p{S}]*/u)[0];rest=rest.slice(m.length);return esc(m)};
+ let h=punct();
+ for(const part of segment(x)){
+  let n=0;while(n<part.w.length&&rest){const ch=[...rest][0];rest=rest.slice(ch.length);n+=zhNorm(ch).length}
+  h+=`<span class="w ${part.target?"tg":""}" tabindex="0" role="button" data-a="word" data-v="${esc(part.w)}" data-p="${esc(part.p)}" data-z="${esc(x.zh)}">${esc(part.w)}</span>`+punct();
+ }
+ return h;
+}
+function closePop(){$("#pop")?.remove()}
+function openPop(el){
+ closePop();
+ const w=el.dataset.v,item=all().find(y=>y.zh===el.dataset.z),other=all().find(y=>zhNorm(y.target)===w);
+ const info=(item&&zhNorm(item.target)===w&&item.hint)||WORD_DICT[w]||CHAR_DICT[w]||other?.hint;
+ const pinyin=(item&&zhNorm(item.target)===w&&item.hint?.pinyin)||el.dataset.p||info?.pinyin||"";
+ const parts=w.length>1?[...w].filter(c=>CHAR_DICT[c]).map(c=>`<small><span lang="zh-CN">${c}</span> ${esc(CHAR_DICT[c].pinyin)}: ${esc(CHAR_DICT[c][S.lang])}</small>`).join(""):"";
+ const d=document.createElement("div");d.id="pop";d.setAttribute("role","dialog");d.setAttribute("aria-label",w);
+ d.innerHTML=`<button class="x" data-a="popx" aria-label="${t("closePop")}">×</button><div class="zh" lang="zh-CN">${esc(w)}</div><b>${esc(pinyin)}</b>
+ <p>${info?.[S.lang]?esc(info[S.lang]):`<span class="mu">${t("noDict")}</span>`}</p>${parts}<div class="row">${btn("say","🔊 "+t("say"),"",w)}</div>
+ ${info?"":`<small><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?wdqb=${encodeURIComponent(w)}">MDBG</a> · <a target="_blank" rel="noopener" href="https://translate.google.com/?sl=zh-CN&tl=${S.lang==="ua"?"uk":"en"}&text=${encodeURIComponent(w)}">Google Translate</a></small>`}`;
+ document.body.append(d);
+ const r=el.getBoundingClientRect(),width=document.documentElement.clientWidth,h=d.offsetHeight;
+ const top=r.bottom+h+8>innerHeight&&r.top>h+8?r.top-h-8:r.bottom+8;
+ d.style.left=Math.max(8,Math.min(r.left+r.width/2-d.offsetWidth/2,width-d.offsetWidth-8))+scrollX+"px";
+ d.style.top=top+scrollY+"px";
+}
+window.addEventListener("resize",closePop);
+
+/* Найди ошибку */
+function setFix(x){
+ const words=tokenize(x),target=zhNorm(x.target),from=zhNorm(x.zh).indexOf(target),wrong=G.opts.find(o=>o!==x.target);
+ let at=0,k=words.indexOf(target);
+ words.forEach((w,i)=>{if(at===from&&w===target)k=i;at+=w.length});
+ words[k]=wrong;
+ Object.assign(G,{words,k,wrong,step:1,missed:[],shake:-1,hint1:false,hint2:false});
+}
+function pickBlock(i){
+ if(G.done||G.step!==1||G.missed.includes(i))return;
+ if(i===G.k)G.step=2;
+ else{
+  G.missed.push(i);G.shake=i;G.lives--;G.mist++;beep(false);
+  if(!G.lives){G.done=true;G.ok=false;G.fx=true}
+ }
+ render();
+}
+function fixWord(v){
+ if(G.done||G.step!==2)return;
+ G.val=v;G.done=true;G.ok=v===G.q[G.i].target;G.fx=true;
+ if(!G.ok){G.lives--;G.mist++}
+ beep(G.ok);render();
+}
+function hintFix(){
+ const key="hint"+G.step;
+ if(!G.done&&!G[key]&&G.hints){G[key]=true;G.hints--}
+}
+function fixView(){
+ const x=G.q[G.i],fx=G.fx?(G.ok?"fx-ok":"fx-no"):"";G.fx=false;
+ let rest=x.zh;
+ const punct=()=>{const m=rest.match(/^[\s\p{P}\p{S}]*/u)[0];rest=rest.slice(m.length);return esc(m)};
+ let line=punct();
+ G.words.forEach((w,i)=>{
+  let n=0;const len=i===G.k?zhNorm(x.target).length:w.length;
+  while(n<len&&rest){const ch=[...rest][0];rest=rest.slice(ch.length);if(zhNorm(ch))n++}
+  const cls=i===G.k&&G.done?"good":i===G.k&&G.step===2?"found":G.missed.includes(i)?"bad":"";
+  line+=`<button class="block ${cls} ${G.shake===i?"fx-no":""}" lang="zh-CN" data-a="block" data-v="${i}" ${G.done||G.step===2?"disabled":""}>${esc(i===G.k&&G.done?x.target:w)}</button>`+punct();
+ });
+ G.shake=-1;
+ let h=`<div class="row"><b>HSK ${G.level}: ${t("g6")}</b><span class="mu">${G.i+1} / ${G.q.length}, ✓ ${G.score+(G.done&&G.ok?1:0)}, ✗ ${G.mist}</span><span>${"❤️".repeat(G.lives)}${"🖤".repeat(3-G.lives)}</span></div>
+ <p class="mu">${t(G.done?"solved":G.step===1?"step1":"step2")}</p><div class="card ${fx}">${G.done?`<div class="mark">${G.ok?"✅":"❌"}</div>`:""}<div class="zh" lang="zh-CN">${line}</div>`;
+ if(G.done)h+=`<p><b lang="zh-CN">${esc(G.wrong)} → ${esc(x.target)}</b></p><small lang="zh-CN">${zhHtml(x)}</small><small>${esc(x.pinyin)}</small><small>${esc(tr(x))}</small><div class="row">${sayBtn(x)}</div>`;
+ h+=`</div>`;
+ if(G.hint1&&!G.done)h+=`<p style="color:var(--gold)">💡 ${esc(tr(x))}</p>`;
+ if(G.hint2&&!G.done){const w=x.hint||{};h+=`<p style="color:var(--gold)">💡 ${esc(w.pinyin||x.pinyin)} ${esc(w[S.lang]||tr(x))}</p>`}
+ if(G.done)return h+`<div class="row">${btn("next",t("next"),"main")}</div>`;
+ if(G.step===2)h+=`<div class="grid four opts">${G.opts.map(o=>`<button lang="zh-CN" data-a="fix" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+ return h+`<div class="row">${btn("hint6",`💡 ${t("hint")} (${G.hints})`)}</div>`;
+}
+
+function playView(){
+ if(G.game===6)return fixView();
+ const x=G.q[G.i],g=G.game;
+ let h=`<div class="row"><b>HSK ${G.level}: ${t("g"+g)}</b><span class="mu">${G.i+1} / ${G.q.length}, ✓ ${G.score+(G.done&&G.ok?1:0)}${g===4?`, ✗ ${G.i-G.score+(G.done&&!G.ok?1:0)}`:""}</span>${g===1?`<span>${"❤️".repeat(G.lives)}${"🖤".repeat(3-G.lives)}</span>`:""}</div>`;
+ if(g===1)h+=`<div class="row">${["choose","type"].map(m=>btn("mode",t(m),S.mode===m?"on":"",m)).join("")}</div>`;
+ const fx=G.fx?(G.ok?"fx-ok":"fx-no"):"";G.fx=false;
+ h+=`<div class="card ${fx}">`;
+ if(G.done)h+=`<div class="mark" aria-hidden="true">${G.ok?"✅":"❌"}</div>`;
+ if(g===1){
+  const [a,...b]=x.zh.split(x.target);
+  h+=`<div class="zh" lang="zh-CN">${G.done?zhHtml(x):`${esc(a)}<span class="gap">${"？".repeat(x.target.length)}</span>${esc(b.join(x.target))}`}</div>`;
+ }else if(g===2||g===4)h+=`<div style="font-size:24px">${esc(tr(x))}</div>`;
+ else{
+  h+=`<div class="zh" lang="zh-CN">${G.done?zhHtml(x):esc(x.zh)}</div>${G.py&&!G.done?`<p>${esc(x.pinyin)}</p>`:""}<div class="row">${G.done?"":btn("py",t("py"))}${sayBtn(x)}</div>`;
+ }
+ if(G.done&&g===1)h+=`<small>${esc(x.pinyin)}</small><small>${esc(tr(x))}</small>`;
+ if(!G.done&&g===1&&(S.mode==="type"||S.showTr))h+=`<small>${esc(tr(x))}</small>`;
+ if(!G.done&&g===1&&S.mode==="choose")h+=`<div class="row">${btn("showtr",(S.showTr?"☑ ":"☐ ")+t("showTr"),"toggle")}</div>`;
+ if(G.done&&g===4)h+=`<small lang="zh-CN">${zhHtml(x)}</small><small>${esc(x.pinyin)}</small><div class="row">${sayBtn(x)}</div>`;
+ h+=`</div>`;
+ if(g===4)h+=tilesView();
+ if(g===1){
+  if(G.hint){const w=x.hint||{};h+=`<p style="color:var(--gold)">💡 ${esc(w.pinyin||x.pinyin)} ${esc(w[S.lang]||tr(x))}</p>`}
+  if(!G.done)h+=`<div class="row">${btn("hint",`💡 ${t("hint")} (${G.hints})`)}</div>`;
+  if(S.mode==="choose")h+=`<div class="grid opts">${G.opts.map(o=>`<button lang="zh-CN" data-a="opt" data-v="${esc(o)}" ${G.done?"disabled":""} class="${!G.done?"":o===x.target?"good":o===G.val?"bad":""}">${esc(o)}</button>`).join("")}</div>`;
+ }
+ if(g===2||g===3||(g===1&&S.mode==="type")){
+  const attrs=`id="ans" class="${fx}" ${G.done?"readonly":""} ${g<3?'lang="zh-CN"':""} placeholder="${t(g===3?"ph3":"ph2")}" autocomplete="off"`;
+  h+=g===1?`<input ${attrs} value="${esc(G.val)}">`:`<textarea ${attrs} rows="2">${esc(G.val)}</textarea>`;
+  if(!G.done)h+=`<div class="row">${btn("check",t("check"),"main")}</div>`;
+ }
+ if(G.done){
+  h+=`<div class="card ${G.ok?"good":"bad"}" role="status"><b>${G.close?"≈ "+t("close"):G.ok?"✓ "+t("ok"):"✗ "+t("no")}</b>`;
+  if(g===1&&!G.ok)h+=`<div>${t("mine")}: ${esc(G.val)}</div>`;
+  if(g===2)h+=`<div>${t("ref")}:</div><div class="zh" lang="zh-CN">${zhHtml(x)}</div><div>${esc(x.pinyin)}</div>${sayBtn(x)}`;
+  if(g===3)h+=`<div>${t("ref")}: ${esc(x[S.lang].split(";").join(" / "))}</div><div class="mu">${esc(x.pinyin)}</div>`;
+  if(g===1)h+=`<div>${sayBtn(x)}</div>`;
+  h+=`</div><div class="row">${btn("next",t("next"),"main")}${g>1?btn("flip",t(G.ok?"markNo":"markOk")):""}</div>`;
+ }
+ return h;
+}
+function homeView(){
+ return `<h2>${t("level")}</h2><div class="grid">${[1,2,3,4,5,6].map(l=>btn("level",`HSK ${l}`,S.level===l?"on":"",l)).join("")}</div>
+ <h2>${t("game")}</h2><div class="grid games">${[1,2,3,4,5,6].map(g=>{const s=stat(S.level,g);return btn("game",`<b>${t("g"+g)}</b><small>${t("g"+g+"d")}</small><small>${g===5?`${t("record")}: ${S.high[S.level]||0}`:`${t("best")}: ${s.best}%`}. ${t("plays")}: ${s.plays}. ${t("acc")}: ${s.total?Math.round(s.ok/s.total*100):0}%</small>`,game===g?"on":"",g)}).join("")}</div>
+ ${game===5?`<div class="row">${["four","type"].map(m=>btn("bmode",t(m),S.blitz===m?"on":"",m)).join("")}</div>`:""}
+ <div class="row"><button class="main" data-a="start" ${game?"":"disabled"}>${t("start")}</button></div>`;
+}
+function libList(){
+ const plain=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/\s/g,"");
+ const q=plain(query);
+ const list=all().filter(x=>x.level===libLevel&&plain([x.zh,x.pinyin,x.ua,x.en,x.target,x.hint?.pinyin,x.hint?.ua,x.hint?.en].join("|")).includes(q));
+ return list.map(x=>`<div class="card"><div class="zh" lang="zh-CN" style="font-size:28px">${zhHtml(x)}</div><div>${esc(x.pinyin)}</div><div class="mu">${esc(tr(x))}</div><p style="color:var(--gold)">${esc(x.target)}: ${esc(x.hint?.pinyin)} ${esc(x.hint?.[S.lang])}</p>${sayBtn(x)}</div>`).join("")||`<p>${t("empty")}</p>`;
+}
+function libView(){
+ const sample='[{"level":1,"zh":"我爱你。","pinyin":"Wǒ ài nǐ.","ua":"Я тебе люблю.","en":"I love you.","target":"爱","hint":{"pinyin":"ài","ua":"любити","en":"to love"},"options":["看","叫","想"]}]';
+ return `<div class="grid">${[1,2,3,4,5,6].map(l=>btn("lib",`HSK ${l}`,libLevel===l?"on":"",l)).join("")}</div>
+ <div class="row"><input id="search" value="${esc(query)}" placeholder="${t("search")}"></div>
+ <details class="card" ${msg?"open":""}><summary>${t("imp")}</summary><p><small style="word-break:break-all">${esc(sample)}</small></p>
+ <label class="file">${t("file")} <input type="file" id="file" accept=".json,application/json" style="font-size:14px"></label>
+ <div class="row"><textarea id="json" rows="4" placeholder="${t("paste")}"></textarea></div>
+ <div class="row">${btn("import",t("add"),"main")}${S.custom.length?btn("clear",`${t("clear")} (${S.custom.length})`):""}</div><p role="status">${esc(msg)}</p></details>
+ <div id="list">${libList()}</div>`;
+}
+function importJson(text){
+ try{
+  let data=JSON.parse(text);if(!Array.isArray(data))data=data.sentences;
+  const seen=new Set(all().map(x=>x.level+x.zh));let n=0;
+  for(const x of data){
+   if(x&&[1,2,3,4,5,6].includes(+x.level)&&["zh","pinyin","ua","en","target"].every(k=>typeof x[k]==="string"&&x[k].trim())&&x.zh.includes(x.target)&&!seen.has(+x.level+x.zh)){
+    S.custom.push({...x,level:+x.level,options:Array.isArray(x.options)?x.options.map(String):[]});seen.add(+x.level+x.zh);n++;
+   }
+  }
+  msg=`${t("added")}: ${n}, ${t("skipped")}: ${data.length-n}`;save();
+ }catch(e){msg=t("badJson")}
+ render();
+}
+function render(){
+ closePop();
+ document.documentElement.lang=S.lang==="ua"?"uk":"en";
+ $("header").innerHTML=`<b>汉字 HSK</b>${btn("home",t("home"),view==="home"?"on":"")}${btn("open",t("lib"),view==="lib"?"on":"")}<button data-a="sound" aria-pressed="${S.sound}" aria-label="${t("sound")}" title="${t("sound")}">${S.sound?"🔊":"🔇"}</button>${btn("lang","UA",S.lang==="ua"?"on":"","ua")}${btn("lang","EN",S.lang==="en"?"on":"","en")}`;
+ $("main").innerHTML=view==="home"?homeView():view==="play"?playView():view==="lib"?libView():view==="blitz"?blitzView():view==="bend"?blitzEndView():
+ `<div class="card"><h2>${t(G.lives?"done":"over")}</h2><p>HSK ${G.level}: ${t("g"+G.game)}</p><p style="font-size:30px">${t("result")}: ${G.score} / ${G.q.length}</p>${G.game===4?`<p>${t("errors")}: ${G.q.length-G.score}</p>`:G.game===6?`<p>${t("errors")}: ${G.mist}</p>`:""}<p>${t("best")}: ${stat(G.level,G.game).best}%</p><div class="row">${btn("start",t("again"),"main")}${btn("home",t("pick"))}</div></div>`;
+ if(view==="blitz")paintBlitz(),paintTime();
+ else if(view!=="bend")clearInterval(clock);
+}
+document.addEventListener("click",e=>{
+ if(!e.target.closest("#pop"))closePop();
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v;
+ if(a==="say")return say(v);
+ if(a==="word")return openPop(b);
+ if(a==="popx")return closePop();
+ if(a==="bopt")return answerBlitz(v);
+ if(a==="block")return pickBlock(+v);
+ if(a==="fix")return fixWord(v);
+ if(a==="hint6")hintFix();
+ if(a==="bcheck"){const el=$("#bans");el.focus();return answerBlitz(el.value)}
+ if(a==="bpause"){B.paused=!B.paused;tickAt=Date.now()}
+ if(a==="bmode")S.blitz=v;
+ if(a==="opt")return check(v);
+ if(a==="check")return check(G.game===4?built():$("#ans").value);
+ if(a==="tile"){if(G.done||G.ans.includes(+v))return;G.ans.push(+v);G.last=+v}
+ if(a==="untile"){if(G.done)return;G.ans=G.ans.filter(id=>id!==+v);G.last=null}
+ if(a==="reset"){G.ans=[];G.last=null}
+ if(a==="tip")tip();
+ if(a==="next")return next();
+ if(a==="start"){if(view==="end"){game=G.game;S.level=G.level}if(view==="bend"){game=5;S.level=B.level}return start()}
+ if(a==="import")return importJson($("#json").value);
+ if(a==="clear"){
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}
+  S.custom=[];msg="";
+ }
+ if(a==="sound"){S.sound=!S.sound;beep(true)}
+ if(a==="home")view="home";
+ if(a==="open"){view="lib";libLevel=S.level;msg=""}
+ if(a==="lang"){S.lang=v;msg=""}
+ if(a==="level")S.level=+v;
+ if(a==="game")game=+v;
+ if(a==="lib")libLevel=+v;
+ if(a==="mode")S.mode=v;
+ if(a==="showtr")S.showTr=!S.showTr;
+ if(a==="py")G.py=!G.py;
+ if(a==="flip"){G.ok=!G.ok;G.close=false}
+ if(a==="hint"&&!G.hint&&G.hints){G.hint=true;G.hints--}
+ save();render();
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="ans")G.val=e.target.value;
+ if(e.target.id==="bans"&&!B.done)B.val=e.target.value;
+ if(e.target.id==="search"){query=e.target.value;$("#list").innerHTML=libList()}
+});
+document.addEventListener("change",e=>{
+ if(e.target.id==="file"&&e.target.files[0])e.target.files[0].text().then(importJson);
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&view==="blitz"&&!B.paused){B.paused=true;render()}
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("#pop"))return closePop();
+ if(e.target.classList?.contains("w")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();return e.target.click()}
+ if($("#pop")&&view==="blitz")return;
+ if(view==="blitz"){
+  if(e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(B.mode==="four"&&"1234".includes(e.key)&&!B.paused){e.preventDefault();answerBlitz(B.opts[e.key-1])}
+  else if(e.target.id==="bans"&&e.key==="Enter"){e.preventDefault();answerBlitz(e.target.value)}
+  return;
+ }
+ if(e.target.id==="ans"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check(e.target.value)}
+});
+render();
+</script>
+</body>
+</html>
